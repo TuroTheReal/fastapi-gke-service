@@ -1,0 +1,10 @@
+[project]
+name = "fastapi-gke-service"
+version = "0.1.0"
+description = "Python web service shipped end to end: production-grade container image, Kubernetes manifests and deployment on GKE."
+readme = "README.md"
+requires-python = ">=3.15"
+dependencies = [
+    "fastapi>=0.165.2",
+    "uvicorn>=0.56.0",
+]

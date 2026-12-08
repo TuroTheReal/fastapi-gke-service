@@ -1,0 +1,10 @@
+# Environnement Python
+.venv/
+__pycache__/
+.pytest_cache/
+build/
+
+# Secrets et accès cluster : jamais dans Git
+.env*
+*kubeconfig*
+.kube/
