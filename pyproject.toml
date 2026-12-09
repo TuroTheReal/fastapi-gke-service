@@ -8,3 +8,9 @@ dependencies = [
     "fastapi>=0.165.2",
     "uvicorn>=0.56.0",
 ]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+]
