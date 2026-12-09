@@ -44,7 +44,6 @@ def test_hello_invalid(params: dict[str, str], field: str, error_type: str) -> N
     response = client.get("/hello", params=params)
     assert response.status_code == 422
     errors = response.json()["detail"]
-    # Une seule erreur, sur le bon champ, pour la bonne raison
     assert len(errors) == 1
     assert errors[0]["loc"] == ["query", field]
     assert errors[0]["type"] == error_type
