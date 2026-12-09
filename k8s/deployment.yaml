@@ -22,7 +22,7 @@ spec:
           type: RuntimeDefault           # not applied by default in Kubernetes
       containers:
       - name: http-server
-        image: europe-west4-docker.pkg.dev/arthurbernard-d-wiremind-819c/hiring-test/fastapi-gke-service:87864fe  # tag = git commit SHA
+        image: europe-west4-docker.pkg.dev/arthurbernard-d-wiremind-819c/hiring-test/fastapi-gke-service:9174700  # tag = git commit SHA
         ports:
         - containerPort: 8080            # must match UVICORN_PORT
           name: http
