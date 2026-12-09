@@ -17,14 +17,15 @@ FROM python:3.15.2-slim-trixie AS runtime
 
 ENV PATH="/code/.venv/bin:$PATH"
 ENV PYTHONUNBUFFERED=1
+ENV UVICORN_PORT=8080
+ENV UVICORN_HOST=0.0.0.0
 
 WORKDIR /code
 
 COPY --from=builder /code/.venv /code/.venv
 COPY app/ ./app/
 
-
 USER 10001:10001
 EXPOSE 8080
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080"]
+CMD ["uvicorn", "app.main:app"]

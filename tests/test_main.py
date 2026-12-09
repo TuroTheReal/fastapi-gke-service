@@ -22,7 +22,9 @@ def test_health_returns_200() -> None:
     ],
 )
 def test_hello_valid(firstname: str, lastname: str) -> None:
-    response = client.get("/hello", params={"firstname": firstname, "lastname": lastname})
+    response = client.get(
+        "/hello", params={"firstname": firstname, "lastname": lastname}
+    )
     assert response.status_code == 200
     assert response.json() == {"message": f"hello world {firstname} {lastname}"}
 
@@ -30,14 +32,48 @@ def test_hello_valid(firstname: str, lastname: str) -> None:
 @pytest.mark.parametrize(
     ("params", "field", "error_type"),
     [
-        pytest.param({"lastname": "Doe"}, "firstname", "missing", id="firstname-missing"),
-        pytest.param({"firstname": "John"}, "lastname", "missing", id="lastname-missing"),
-        pytest.param({"firstname": "", "lastname": "Doe"}, "firstname", "string_too_short", id="firstname-empty"),
-        pytest.param({"firstname": "John", "lastname": ""}, "lastname", "string_too_short", id="lastname-empty"),
-        pytest.param({"firstname": "  ", "lastname": "Doe"}, "firstname", "string_pattern_mismatch", id="firstname-spaces"),
-        pytest.param({"firstname": "John", "lastname": "  "}, "lastname", "string_pattern_mismatch", id="lastname-spaces"),
-        pytest.param({"firstname": "J" * 101, "lastname": "Doe"}, "firstname", "string_too_long", id="firstname-too-long"),
-        pytest.param({"firstname": "John", "lastname": "D" * 101}, "lastname", "string_too_long", id="lastname-too-long"),
+        pytest.param(
+            {"lastname": "Doe"}, "firstname", "missing", id="firstname-missing"
+        ),
+        pytest.param(
+            {"firstname": "John"}, "lastname", "missing", id="lastname-missing"
+        ),
+        pytest.param(
+            {"firstname": "", "lastname": "Doe"},
+            "firstname",
+            "string_too_short",
+            id="firstname-empty",
+        ),
+        pytest.param(
+            {"firstname": "John", "lastname": ""},
+            "lastname",
+            "string_too_short",
+            id="lastname-empty",
+        ),
+        pytest.param(
+            {"firstname": "  ", "lastname": "Doe"},
+            "firstname",
+            "string_pattern_mismatch",
+            id="firstname-spaces",
+        ),
+        pytest.param(
+            {"firstname": "John", "lastname": "  "},
+            "lastname",
+            "string_pattern_mismatch",
+            id="lastname-spaces",
+        ),
+        pytest.param(
+            {"firstname": "J" * 101, "lastname": "Doe"},
+            "firstname",
+            "string_too_long",
+            id="firstname-too-long",
+        ),
+        pytest.param(
+            {"firstname": "John", "lastname": "D" * 101},
+            "lastname",
+            "string_too_long",
+            id="lastname-too-long",
+        ),
     ],
 )
 def test_hello_invalid(params: dict[str, str], field: str, error_type: str) -> None:

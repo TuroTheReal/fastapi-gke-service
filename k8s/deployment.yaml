@@ -5,48 +5,45 @@ metadata:
   labels:
     app: fastapi-gke-service
 spec:
-  replicas: 2                            # 2 pods : l'un tient si l'autre tombe (nœuds Spot)
+  replicas: 2                            # Spot nodes can be reclaimed at any time
   selector:
-    matchLabels:                         # les pods gérés par ce Deployment = ceux qui portent ce label
+    matchLabels:
       app: fastapi-gke-service
-  template:                              # le modèle de chaque pod
+  template:
     metadata:
       labels:
-        app: fastapi-gke-service         # doit être identique à selector.matchLabels
+        app: fastapi-gke-service
     spec:
-      securityContext:                   # niveau pod : identité et filtre noyau
-        runAsNonRoot: true               # refuse de démarrer si le process tournerait en root
-        runAsUser: 10001                 # = USER 10001:10001 du Containerfile
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001                 # same UID/GID as the image
         runAsGroup: 10001
         seccompProfile:
-          type: RuntimeDefault           # filtre les syscalls dangereux (Kubernetes ne le fait pas par défaut)
+          type: RuntimeDefault           # not applied by default in Kubernetes
       containers:
       - name: http-server
-        image: europe-west4-docker.pkg.dev/arthurbernard-d-wiremind-819c/hiring-test/fastapi-gke-service:87864fe  # tag = SHA du commit
+        image: europe-west4-docker.pkg.dev/arthurbernard-d-wiremind-819c/hiring-test/fastapi-gke-service:87864fe  # tag = git commit SHA
         ports:
-        - containerPort: 8080            # = --port d'uvicorn dans le Containerfile
-          name: http                     # nom repris par les probes et le targetPort du Service
+        - containerPort: 8080            # must match UVICORN_PORT
+          name: http
         resources:
-          requests:                      # réservation, sert au scheduler pour placer le pod
-            cpu: 50m                     # 0,05 CPU
-            memory: 64Mi                 # 64 Mio
-          limits:                        # plafond : au-delà, le conteneur est tué (OOMKilled)
-            memory: 128Mi                # pas de limite CPU : elle ralentirait l'app sans rien protéger
-        securityContext:                 # niveau conteneur : ce que le process a le droit de faire
-          allowPrivilegeEscalation: false  # aucun moyen de gagner des droits (setuid, sudo)
-          readOnlyRootFilesystem: true   # système de fichiers en lecture seule
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            memory: 128Mi                # a pod uses about 40Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
           capabilities:
-            drop: ["ALL"]                # aucun privilège root partiel (port 8080 > 1024 : aucun requis)
-        readinessProbe:                  # échec : pod retiré du Service, plus de trafic (pas tué)
+            drop: ["ALL"]                # port 8080 needs no capability
+        readinessProbe:                  # no external dependency: same endpoint as liveness
           httpGet:
             path: /health
             port: http
-          periodSeconds: 5               # retiré ou remis en rotation vite
-          failureThreshold: 3
-        livenessProbe:                   # échec : conteneur redémarré
+          periodSeconds: 5
+        livenessProbe:
           httpGet:
             path: /health
             port: http
-          periodSeconds: 10
-          timeoutSeconds: 2              # marge si l'unique worker est chargé
-          failureThreshold: 3            # 3 échecs de suite (30 s) avant redémarrage
+          timeoutSeconds: 2              # single worker: leave some margin under load

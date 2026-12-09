@@ -1,12 +1,12 @@
 apiVersion: v1
-kind: Service                            # adresse stable devant les pods, qui eux changent
+kind: Service
 metadata:
-  name: fastapi-gke-service              # aussi le nom DNS interne au cluster
+  name: fastapi-gke-service
 spec:
-  type: LoadBalancer                     # GKE crée un load balancer Google avec une IP publique
-  selector:                              # envoie le trafic aux pods qui portent ce label
-    app: fastapi-gke-service             # doit être identique à template.metadata.labels du Deployment
+  type: LoadBalancer                     # single HTTP service: an L4 load balancer is enough
+  selector:
+    app: fastapi-gke-service
   ports:
     - protocol: TCP
-      port: 80                           # port public, celui qu'appellent les clients
-      targetPort: http                   # port nommé du conteneur (8080)
+      port: 80
+      targetPort: http
